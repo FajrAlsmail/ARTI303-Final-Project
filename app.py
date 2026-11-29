@@ -212,27 +212,31 @@ if st.button("Find My Books ✨", type="primary", use_container_width=True):
 
     query_parts = []
 
+    # Add mood if selected
     if mood_options[mood]:
         query_parts.append(mood_options[mood])
 
-    
-if themes:
-    selected_genres = list(dict.fromkeys(
-        genre
-        for category in themes
-        for genre in available_categories[category]
-    ))
+    # Add selected categories
+    if themes:
+        selected_genres = list(dict.fromkeys(
+            genre
+            for category in themes
+            for genre in available_categories[category]
+        ))
 
-    query_parts.append(
-        "Book categories: " + ", ".join(selected_genres)
-    )
+        query_parts.append(
+            "Book categories: " + ", ".join(selected_genres)
+        )
 
-
+    # Add description if provided
     if description.strip():
         query_parts.append(description.strip())
 
+    # Check if the user entered any preferences
     if not query_parts:
-        st.warning("Please select a mood, choose themes, or describe your preferences.")
+        st.warning(
+            "Please select a mood, choose themes, or describe your preferences."
+        )
 
     else:
         query = ". ".join(query_parts)
@@ -284,6 +288,7 @@ if themes:
 
         except Exception as error:
             st.error(f"Something went wrong: {error}")
+
 
 
 
