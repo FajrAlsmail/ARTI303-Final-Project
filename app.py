@@ -2,9 +2,21 @@
 
 """LitMatch - AI-powered semantic book recommendation app."""
 
+import logging
 import streamlit as st
 
-from src.recommender import load_recommender, recommend_books
+from src.recommender import load_recommender
+from src.integration import get_recommendations
+from src.config import load_config
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+
+logger = logging.getLogger(__name__)
+
+config = load_config()
 from src.visualizations import (
     plot_genre_distribution,
     plot_rating_distribution,
@@ -42,6 +54,7 @@ def get_recommendation_resources():
 try:
     books, model, embeddings = get_recommendation_resources()
 except Exception as error:
+    logger.exception("Failed to load the recommendation engine.")
     st.error(f"Could not load the recommendation engine: {error}")
     st.stop()
 
@@ -205,6 +218,17 @@ description = st.text_area(
 )
 
 
+things_to_avoid = st.text_input(
+    "Things to Avoid (optional)",
+    placeholder="For example: horror, violence, crime",
+    help="Separate unwanted topics with commas."
+)
+
+st.caption(
+    "Filtering is based on available book metadata "
+    "and cannot guarantee the absence of unwanted content."
+)
+
 # Generate recommendations
 
 
@@ -240,17 +264,16 @@ if st.button("Find My Books ✨", type="primary", use_container_width=True):
 
     else:
         query = ". ".join(query_parts)
-
         try:
             with st.spinner("Finding books that match your preferences..."):
-                recommendations = recommend_books(
+                recommendations = get_recommendations(
                     query=query,
                     books=books,
                     model=model,
                     embeddings=embeddings,
-                    top_n=5,
+                    things_to_avoid=things_to_avoid,
+                    top_n=config["recommendation_count"],
                 )
-
             st.divider()
             st.header("Your Book Recommendations")
             st.caption(f"Based on your preferences: {query}")
@@ -278,17 +301,21 @@ if st.button("Find My Books ✨", type="primary", use_container_width=True):
                     genres = book.get("genres")
                     if genres and str(genres) != "nan":
                         st.write(f"**Genres:** {genres}")
-
+                    with st.expander("Why This Book?"):
+                        st.write(book["explanation"])
                     book_description = book.get("description")
                     if book_description and str(book_description) != "nan":
                         with st.expander("Read book description"):
                             st.write(book_description)
 
-            st.success("Your recommendations are ready!")
+            if recommendations.empty:
+                st.warning("No books match your preferences after filtering.")
+            else:
+                st.success("Your recommendations are ready!")
 
         except Exception as error:
+            logger.exception("Recommendation generation failed.")
             st.error(f"Something went wrong: {error}")
-
 
 
 

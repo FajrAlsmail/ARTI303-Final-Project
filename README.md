@@ -1,145 +1,307 @@
 # AI-Powered Book Discovery System
 
-> **Course:** ARTI303 — Programming for Artificial Intelligence  
-> **Project type:** Final group project (5 students)  
-> **Project name:**  
-> **Status:** In development — this repository currently contains a starter structure, not a finished AI application.
+
+
+
+> **Course:** ARTI303 — Programming for Artificial Intelligence
+> **Project type:** Final group project (5 students)
+> **Project name:** LitMatch
+> **Status:** Implemented and tested; final team review pending.
 
 ## 1. Project Overview
 
-Choosing a book can be difficult when conventional search tools mainly rely on book genres, authors, titles, or popularity. Readers often know the *reading experience* they want—such as a mysterious atmosphere, slow pacing, emotionally complex characters, or a specific theme—but may not know which book matches those preferences.
+LitMatch is an AI-powered book discovery application that helps
+readers find books based on their preferences, mood, interests,
+and desired reading experience.
 
-This project aims to develop an **AI-powered book discovery application** that helps readers find books based on the *meaning* of their preferences rather than only exact keywords, genres, or authors. Using **Natural Language Processing (NLP)** and **semantic similarity**, the planned system will compare a reader's description with book information from a documented, publicly available dataset and rank relevant books.
+The application uses Natural Language Processing (NLP) and
+semantic similarity to compare user preferences with actual
+book descriptions.
 
-The application will be developed in **Python** and presented through an interactive **Streamlit** interface.
+The system is implemented in Python with an interactive
+Streamlit interface.
 
 ## 2. Problem Statement
 
-Traditional book searches can produce overwhelming or poorly matched results when a reader's interests are more specific than a genre label. For example, someone may want a slow-paced mystery with wintery atmosphere and character development, while avoiding romance as the main plot. A genre-only search cannot express all these preferences.
+Traditional book searches mainly rely on titles, authors,
+genres, and popularity. These methods may not capture specific
+reading preferences such as atmosphere, mood, or story themes.
 
-**Target users:** General readers who want to discover their next book based on mood, atmosphere, themes, and personal reading preferences.
+**Target users:** Readers seeking personalized book recommendations.
 
-**Goal:** Reduce the time and effort needed to discover suitable books by offering explainable recommendations based on textual preferences.
+**Goal:** Provide relevant and explainable book recommendations
+while reducing the time required to discover suitable books.
 
-## 3. Proposed Solution
+## 3. System Features
 
-A reader will describe the type of book they want. The system is planned to:
+- Free-text book preference input.
+- Mood selection.
+- Book category selection.
+- Semantic book recommendations.
+- Configurable number of recommendations (default: 5).
+- Things to Avoid filtering.
+- Why This Book? explanations.
+- Dataset visualizations.
+- Logging and exception handling.
+- Automated unit and integration testing.
 
-1. Accept a **free-text description** of the desired reading experience.
-2. Optionally accept preferences such as **mood**, **themes**, and **elements to avoid**.
-3. Process book metadata and descriptions using NLP.
-4. Compute **semantic similarity** between the reader's request and available book descriptions.
-5. Rank and display the **top five matching books**.
-6. Provide a brief **“Why this book?”** explanation grounded in the available metadata, along with relevant book details.
-7. Display at least one informative visualization about the dataset or results.
+### Things to Avoid
 
-**Example user request:**
+Users can enter unwanted topics separated by commas.
 
-> I want a mysterious, atmospheric book with complex characters and a gradual pace. I would prefer romance not to be the main focus.
+The system checks available genres and descriptions using
+case-insensitive keyword matching. Matching books are excluded
+before semantic ranking.
 
-**Expected behavior:** The application returns a ranked list of candidate books and explains which available descriptions or themes support each suggestion. The example above is illustrative; no recommendation accuracy is claimed before evaluation.
+### Why This Book?
 
-### Planned MVP vs. optional features
+Each recommendation includes an explanation based on available
+information:
 
-| Core functionality (MVP) | Optional, only if data supports it |
-| --- | --- |
-| Free-text search | More detailed pacing preferences |
-| Semantic book matching and ranking | Writing-style or character-development analysis |
-| Mood/theme preferences based on available text | Match the experience of a previously enjoyed book |
-| Top-five recommendations with evidence-based explanations | Richer exclusion of unwanted themes |
-| Streamlit inputs, outputs, and visualization | Additional book cover or metadata lookup |
+- Semantic similarity score.
+- Book genres.
+- Matching description keywords.
+- Average rating.
 
-**Important limitation:** Descriptions and metadata may not reliably disclose every sensitive theme, writing style, or story element. An “avoid” filter can only flag or exclude content supported by the available data; it cannot guarantee the absence of a topic.
+Explanations do not invent missing book information.
 
-## 4. AI Approach (Planned)
+## 4. AI Approach
 
-- **Text preparation:** Validate, clean, and normalize the book fields needed for search.
-- **Semantic representation:** Use a pretrained sentence-embedding model (for example, Sentence Transformers) to represent descriptions and search queries numerically.
-- **Recommendation:** Use cosine similarity to rank relevant books; apply supported preference filters where applicable.
-- **Evaluation:** Compare semantic retrieval against a simpler baseline (such as TF-IDF), examine representative user queries, and report relevant evaluation evidence and failures.
-- **Explainability:** Ground each recommendation explanation in matching text or metadata, avoiding unsupported claims.
+The recommendation engine uses the pretrained
+sentence-transformers/all-MiniLM-L6-v2 model.
 
-The exact model and evaluation protocol will be finalized after the dataset is inspected. **These are planned features, not a claim that the model is already implemented.**
+Book descriptions and user queries are converted into numerical
+embeddings. Cosine similarity is used to rank relevant books.
+
+Book embeddings are cached locally to improve subsequent
+application loading.
+
+### Recommendation Workflow
+
+1. Collect user preferences.
+2. Filter unwanted books.
+3. Preserve alignment between books and embeddings.
+4. Calculate semantic similarity.
+5. Rank eligible books.
+6. Generate evidence-based explanations.
+7. Display recommendations.
+
+The evaluation module is located in src/evaluation.py.
 
 ## 5. Dataset and Processing Workflow
 
-**Dataset status: Not finalized.** The team will choose a publicly available, documented book dataset (preferably from Kaggle) that includes useful textual descriptions. Book title, author, description, and genre/theme information are especially helpful. Ratings are optional.
+**Dataset:** 7k Books with Metadata
 
-Before use, the team will document the dataset's source URL, license or usage conditions, limitations, raw and cleaned sizes, and any restrictions on redistributing the files. See [`data/README.md`](data/README.md).
+**Source:**
+https://www.kaggle.com/datasets/dylanjcastillo/7k-books-with-metadata
 
-The required processing pipeline is:
+**License:** CC0 Public Domain, as documented in data/README.md.
 
-**Load → Validate → Clean → Explore → Visualize → Transform → Export → Summary**
+| Dataset information | Value |
+| --- | ---: |
+| Original records | 6,810 |
+| Original columns | 12 |
+| Removed incomplete records | 262 |
+| Removed duplicates | 0 |
+| Cleaned records | 6,548 |
 
-Planned explorations include genre distribution, availability/length of descriptions, and rating distribution when ratings are present. All charts will use real dataset fields.
+The cleaned dataset includes:
 
-### Proposed data and recommendation interface
+- book_id
+- title
+- authors
+- description
+- genres
+- average_rating
 
-The final cleaned schema will be agreed upon after inspecting the source. Proposed fields include `book_id`, `title`, `authors`, and `description`; `genres` and `average_rating` are optional.
+Raw and processed datasets are excluded from GitHub according
+to the team workflow.
 
-The recommendation component is expected to accept a free-text `query` and optional `mood`, `themes`, and `avoid` preferences. Its proposed output contains `book_id`, `title`, `authors`, `description`, `score`, and `reason` for each suggested book. Scores indicate model similarity, **not guaranteed reader satisfaction**.
+See data/README.md for dataset documentation.
 
 ## 6. Technology Stack
 
-- **Python** — application and data processing
-- **pandas / NumPy** — loading, validation, cleaning, and exploration
-- **Matplotlib** — visualizations
-- **Sentence Transformers / scikit-learn** — NLP representations, similarity, and evaluation
-- **Streamlit** — interactive user interface
-- **pytest** — basic testing
-- **GitHub** — version control and teamwork
+- Python
+- pandas
+- NumPy
+- Matplotlib
+- scikit-learn
+- Sentence Transformers
+- Streamlit
+- pytest
+- Git and GitHub
 
-The exact dependencies may be adjusted when implementation is completed.
+The application was tested using Python 3.13.2.
+Dependency versions are specified in requirements.txt.
 
 ## 7. Project Structure
 
 ```text
 ARTI303-Final-Project/
-├── app.py                    # Streamlit entry point (currently a placeholder)
+├── app.py
 ├── src/
-│   ├── data_loader.py        # Load and validate dataset
-│   ├── preprocessing.py      # Data and text cleaning
-│   ├── eda.py                # Exploratory data analysis
-│   ├── visualizations.py     # Charts
-│   ├── recommender.py        # NLP recommendation engine
-│   ├── evaluation.py         # Model evaluation
-│   ├── filters.py            # Preference filters
-│   └── explanations.py       # Reasons for recommendations
-├── data/                     # Dataset notes and permitted examples
-├── assets/                   # Charts and other media
-├── tests/                    # Automated tests
-├── docs/                     # Report, presentation, AI usage log
-├── config.example.json       # Example settings
-├── requirements.txt          # Python dependencies
-├── CONTRIBUTING.md           # Git workflow and team responsibilities
+│   ├── data_loader.py
+│   ├── preprocessing.py
+│   ├── eda.py
+│   ├── visualizations.py
+│   ├── recommender.py
+│   ├── evaluation.py
+│   ├── filters.py
+│   ├── explanations.py
+│   ├── integration.py
+│   └── config.py
+├── data/
+├── assets/
+├── tests/
+│   ├── test_filters.py
+│   ├── test_explanations.py
+│   └── test_integration.py
+├── docs/
+├── config.example.json
+├── requirements.txt
+├── CONTRIBUTING.md
 └── README.md
 ```
 
-## 8. Running the Starter App
+The tests directory also contains tests developed by other
+team members.
 
-From the repository root, using Git Bash on Windows:
+## 8. Installation and Running the Application
+
+### Step 1: Clone the repository
 
 ```bash
-python -m venv .venv
-source .venv/Scripts/activate
-python -m pip install -r requirements.txt
-streamlit run app.py
+git clone https://github.com/FajrAlsmail/ARTI303-Final-Project.git
+cd ARTI303-Final-Project
 ```
 
-**Current behavior:** The starter app accepts a description and explains that the recommendation engine is not connected yet. Book recommendations will appear only after the team implements and tests that feature. These setup instructions must be rechecked from a fresh clone before final submission.
+### Step 2: Create a virtual environment
+
+```powershell
+python -m venv .venv
+```
+
+Activate it in Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### Step 3: Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Step 4: Prepare the dataset
+
+Download books.csv from the documented Kaggle source.
+
+Place the file at:
+
+```text
+data/raw/books.csv
+```
+
+Generate the cleaned dataset:
+
+```bash
+python -m src.preprocessing
+```
+
+### Step 5: Run the application
+
+```bash
+python -m streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser.
+
+The first run may require downloading the AI model and
+generating book embeddings.
+
+### Configuration
+
+The application reads config.json when available.
+Otherwise, it uses config.example.json or default settings.
+
+Configurable settings include:
+
+- Dataset path.
+- Recommendation count.
+- Embedding model.
+
+The random_seed setting is reserved for future use.
+
+### Automated Testing
+
+Run the complete test suite:
+
+```bash
+python -m pytest -v
+```
+
+Run filtering, explanation, and integration tests:
+
+```bash
+python -m pytest tests/test_filters.py tests/test_explanations.py tests/test_integration.py -v
+```
+
+During integration testing, the following results were recorded:
+
+| Test category | Passed |
+| --- | ---: |
+| Filtering | 8 |
+| Explanations | 7 |
+| Integration | 7 |
+| Existing team tests | 18 |
+| Total | 40 |
+
+All 40 tests passed before the final configuration and
+logging updates. Final regression testing is required
+before submission.
 
 ## 9. Team Collaboration
 
-The project is developed by **five students**. Members have separate primary responsibilities for data preparation, EDA/visualization, AI recommendation and evaluation, Streamlit, and integration/testing. Every member also contributes to the report, presentation, and AI usage documentation.
+The project is developed by five students with responsibilities
+covering:
 
-See **[CONTRIBUTING.md](CONTRIBUTING.md)** for task ownership, feature branches, Pull Requests, review rules, and internal deadlines; team coordination details are intentionally kept there instead of dominating the project description.
+- Data preparation.
+- Exploratory data analysis and visualization.
+- AI recommendation and evaluation.
+- Streamlit interface.
+- Advanced features, testing, and integration.
+
+Each student contributes through a separate feature branch
+and Pull Request.
+
+See CONTRIBUTING.md for collaboration guidelines.
 
 ## 10. Deliverables and Limitations
 
-The final submission is planned to include a working Streamlit application, reproducible source code, documented data workflow, AI evaluation, basic tests, a PDF project report, an AI Usage Report, and a presentation. The deadline is **December 3, 2026**.
+### Deliverables
 
-Potential limitations include incomplete or outdated book descriptions, inconsistent genres and tags, language coverage, popularity bias, and uncertain inference of moods or themes. The final report will document observed limitations and actual results, not just plans.
+- Streamlit application.
+- Python source code.
+- Documented dataset and processing workflow.
+- AI recommendation and evaluation modules.
+- Automated tests.
+- Project report.
+- AI Usage Report.
+- Presentation.
 
----
+### Limitations
 
-**Note:** The final application name, dataset, authors, evaluation results, screenshots, and tested setup instructions will be added as the team completes those components.
+- Book descriptions may contain incomplete information.
+- Genre labels may be inconsistent.
+- Keyword-based filtering cannot guarantee the absence
+  of unwanted content.
+- Keywords may appear in descriptions without representing
+  actual book content.
+- Semantic similarity scores are not probabilities or
+  guarantees of reader satisfaction.
+- Recommendations depend on available dataset information.
+- Dependency compatibility outside the tested environment
+  has not been fully verified.
+
+**Submission deadline:** December 3, 2026.
