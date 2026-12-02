@@ -9,9 +9,13 @@ from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
-DATA_PATH = Path("data/processed/cleaned_books.csv")
+from src.config import load_config
+
+config = load_config()
+
+DATA_PATH = Path(config["data_path"])
 CACHE_DIR = Path("data/processed/embedding_cache")
-MODEL_NAME = "all-MiniLM-L6-v2"
+MODEL_NAME = config["embedding_model"]
 
 
 def load_recommender():
