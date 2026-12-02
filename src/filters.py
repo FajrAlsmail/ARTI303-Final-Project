@@ -1,5 +1,4 @@
 
-
 """Student 5: Metadata-supported book exclusions."""
 
 import logging
@@ -34,7 +33,7 @@ def filter_books(books, things_to_avoid=None):
 
         mask = pd.Series(False, index=filtered.index)
 
-        for column in ["genres", "description"]:
+        for column in ["title", "genres", "description"]:
             if column in filtered.columns:
                 mask |= filtered[column].fillna("").astype(str).str.contains(
                     pattern, case=False, regex=True

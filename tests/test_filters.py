@@ -61,3 +61,15 @@ def test_original_data_not_modified(sample_books):
 def test_invalid_input():
     with pytest.raises(TypeError):
         filter_books("invalid data", ["horror"])
+
+
+def test_title_filter():
+    books = pd.DataFrame({
+        "title": ["Horror Nights", "Secret Island"],
+        "genres": ["Fiction", "Adventure"],
+        "description": ["A mysterious story", "An exciting journey"]
+    })
+
+    results = filter_books(books, ["horror"])
+
+    assert results["title"].tolist() == ["Secret Island"]

@@ -49,8 +49,8 @@ while reducing the time required to discover suitable books.
 
 Users can enter unwanted topics separated by commas.
 
-The system checks available genres and descriptions using
-case-insensitive keyword matching. Matching books are excluded
+The system checks available titles, genres, and descriptions
+using case-insensitive keyword matching. Matching books are excluded
 before semantic ranking.
 
 ### Why This Book?
@@ -251,15 +251,14 @@ During integration testing, the following results were recorded:
 
 | Test category | Passed |
 | --- | ---: |
-| Filtering | 8 |
+| Filtering | 9 |
 | Explanations | 7 |
 | Integration | 7 |
 | Existing team tests | 18 |
-| Total | 40 |
+| Total | 41 |
 
-All 40 tests passed before the final configuration and
-logging updates. Final regression testing is required
-before submission.
+All 41 automated tests passed successfully after
+the final configuration, logging, and title filtering updates.
 
 ## 9. Team Collaboration
 
