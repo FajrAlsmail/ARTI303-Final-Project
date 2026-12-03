@@ -6,7 +6,7 @@
 > **Course:** ARTI303 — Programming for Artificial Intelligence
 > **Project type:** Final group project (5 students)
 > **Project name:** LitMatch
-> **Status:** Implemented and tested; final team review pending.
+> **Status:** Implemented and tested; ready for final submission.
 
 ## 1. Project Overview
 

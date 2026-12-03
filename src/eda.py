@@ -102,7 +102,7 @@ def transform_text(text: str) -> str:
 
     return text.strip()
 
-# Student 3: Use processed_description as input for text embeddings.
+# Export transformed descriptions for data-processing documentation.
 
 def transform_dataset(df: pd.DataFrame) -> pd.DataFrame:
     """Prepare book descriptions for the recommendation engine."""

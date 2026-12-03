@@ -62,7 +62,7 @@ def calculate_precision_at_5(candidates_path, labels_path):
         raise ValueError("Relevance labels must be 0 or 1.")
 
     labels = labels[keys + ["relevant"]].rename(
-        columns={"relevant": "human_label"}
+        columns={"relevant": "relevance_label"}
     )
 
     evaluated = candidates.merge(
@@ -72,11 +72,11 @@ def calculate_precision_at_5(candidates_path, labels_path):
         validate="one_to_one"
     )
 
-    if evaluated["human_label"].isna().any():
+    if evaluated["relevance_label"].isna().any():
         raise ValueError("Some recommendations have no matching relevance label.")
 
     summary = (
-        evaluated.groupby(["query_id", "method"])["human_label"]
+        evaluated.groupby(["query_id", "method"])["relevance_label"]
         .agg(relevant_books="sum", evaluated_books="count")
         .reset_index()
     )

@@ -1,6 +1,6 @@
 # Dataset provenance and handling
 
-**Status:** dataset choice is pending. Student 1 must fill in these details *before* data is used.
+**Status:** Dataset selected, documented, cleaned, and used in the final application.
 
 - Dataset name: 7k Books with Metadata (`books.csv`, compiled from Soumik's Goodreads-books dataset and Google Books API)
 - Source URL: https://www.kaggle.com/datasets/dylanjcastillo/7k-books-with-metadata
