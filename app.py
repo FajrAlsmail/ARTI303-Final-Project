@@ -2,6 +2,7 @@
 
 """LitMatch - AI-powered semantic book recommendation app."""
 
+import re
 import logging
 import streamlit as st
 
@@ -229,11 +230,119 @@ st.caption(
     "and cannot guarantee the absence of unwanted content."
 )
 
+def is_invalid_description(value, books):
+    """Check whether the user's description looks like random input."""
+
+    text = re.sub(r"\s+", " ", value.strip().lower())
+
+    if not text:
+        return False
+
+    # Reject repeated characters: aaaaaaa, hhhhhhh
+    if re.search(r"([a-zA-Z\u0600-\u06FF])\1{3,}", text):
+        return True
+
+    # Extract English and Arabic words
+    words = re.findall(r"[a-zA-Z]+|[\u0600-\u06FF]+", text)
+
+    if not words:
+        return True
+
+    # Reject keyboard mashing
+    keyboard_patterns = [
+        "qwerty", "asdfgh", "zxcvbn",
+        "poiuyt", "lkjhg", "mnbvc"
+    ]
+
+    if any(pattern in text for pattern in keyboard_patterns):
+        return True
+
+    # Reject repeated words
+    if len(words) >= 3 and len(set(words)) == 1:
+        return True
+
+    for word in words:
+
+        # Reject words made from one repeated character
+        if len(word) >= 4 and len(set(word)) == 1:
+            return True
+
+        # Reject repeated short patterns
+        if len(word) >= 8 and re.search(r"(.{1,3})\1{2,}", word):
+            return True
+
+        # Reject long English words without vowels
+        if (
+            re.fullmatch(r"[a-z]+", word)
+            and len(word) >= 6
+            and not re.search(r"[aeiouy]", word)
+        ):
+            return True
+
+    # Collect vocabulary from the book dataset
+    known_words = set()
+
+    for column in ["title", "description", "authors", "genres"]:
+        if column in books.columns:
+            for item in books[column].dropna().astype(str):
+                known_words.update(
+                    token.lower()
+                    for token in re.findall(r"[a-zA-Z]{2,}", item)
+                )
+
+    common_words = {
+        "a", "an", "and", "are", "about", "after", "all", "any",
+        "be", "because", "before", "book", "books", "but", "by",
+        "can", "could", "dark", "do", "emotional", "exciting",
+        "fantasy", "feel", "for", "from", "funny", "good", "happy",
+        "have", "i", "in", "into", "is", "it", "like", "love",
+        "me", "mood", "mystery", "need", "not", "of", "on", "or",
+        "please", "read", "romance", "sad", "scary", "story",
+        "that", "the", "their", "there", "this", "to", "want",
+        "with", "would", "you", "your"
+    }
+
+    known_words.update(common_words)
+
+    english_words = [
+        word for word in words
+        if re.fullmatch(r"[a-z]+", word)
+    ]
+
+    # Check English words against the dataset vocabulary
+    if english_words:
+
+        meaningful_words = [
+            word for word in english_words
+            if word in known_words or len(word) <= 2
+        ]
+
+        if len(meaningful_words) / len(english_words) < 0.5:
+            return True
+
+    return False
+
+
 # Generate recommendations
 
 
 if st.button("Find My Books ✨", type="primary", use_container_width=True):
 
+     # Validate the description before generating recommendations
+    if description.strip() and is_invalid_description(description, books):
+        st.warning(
+            "Your description doesn't look meaningful. "
+            "Please describe the kind of story or book you want to read."
+        )
+        st.stop()
+
+    # Check if the description contains Arabic
+    if re.search(r"[\u0600-\u06FF]", description):
+        st.warning(
+            "Please write your description in English. "
+            "LitMatch currently supports English descriptions only."
+        )
+        st.stop()
     query_parts = []
 
     # Add mood if selected
