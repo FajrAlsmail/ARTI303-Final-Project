@@ -131,7 +131,8 @@ See data/README.md for dataset documentation.
 - pytest
 - Git and GitHub
 
-The application was tested using Python 3.13.2.
+The application was tested using Python 3.13.2. The final repository was also successfully tested in a fresh environment using Python 3.12.10, where all 41 automated tests passed and the Streamlit application ran successfully.
+
 Dependency versions are specified in requirements.txt.
 
 ## 7. Project Structure
@@ -157,9 +158,9 @@ ARTI303-Final-Project/
 │   ├── test_explanations.py
 │   └── test_integration.py
 ├── docs/
+│   └── AI_USAGE_LOG.md
 ├── config.example.json
 ├── requirements.txt
-├── CONTRIBUTING.md
 └── README.md
 ```
 
@@ -274,7 +275,6 @@ covering:
 Each student contributes through a separate feature branch
 and Pull Request.
 
-See CONTRIBUTING.md for collaboration guidelines.
 
 ## 10. Deliverables and Limitations
 
