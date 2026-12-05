@@ -73,3 +73,61 @@ def test_title_filter():
     results = filter_books(books, ["horror"])
 
     assert results["title"].tolist() == ["Secret Island"]
+
+
+def test_automatic_content_filter():
+    books = pd.DataFrame({
+        "title": ["Book A", "Book B"],
+        "genres": ["Fiction", "Fiction"],
+        "description": ["Contains erotic content", "A magical adventure"]
+    })
+
+    results = filter_books(books)
+
+    assert results["title"].tolist() == ["Book B"]
+
+
+def test_strict_genre_filter():
+    books = pd.DataFrame({
+        "title": ["Book A", "Book B", "Book C"],
+        "genres": ["Fantasy", "Romance", "Science"],
+        "description": ["A magical story", "A love story", "A discovery"]
+    })
+
+    results = filter_books(
+        books, selected_genres=["Fantasy"]
+    )
+
+    assert results["title"].tolist() == ["Book A"]
+
+
+def test_combined_filters():
+    books = pd.DataFrame({
+        "title": ["Book A", "Book B", "Book C"],
+        "genres": ["Fantasy", "Fantasy", "Romance"],
+        "description": [
+            "Contains explicit sexual content",
+            "A magical adventure",
+            "A love story"
+        ]
+    })
+
+    results = filter_books(
+        books, selected_genres=["Fantasy"]
+    )
+
+    assert results["title"].tolist() == ["Book B"]
+
+
+def test_no_matching_genres():
+    books = pd.DataFrame({
+        "title": ["Book A"],
+        "genres": ["Romance"],
+        "description": ["A love story"]
+    })
+
+    results = filter_books(
+        books, selected_genres=["Fantasy"]
+    )
+
+    assert results.empty

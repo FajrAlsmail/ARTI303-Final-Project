@@ -110,3 +110,38 @@ def test_original_data_not_modified(sample_data):
     )
 
     pd.testing.assert_frame_equal(books, original)
+
+
+def test_strict_genre_integration(sample_data):
+    books, model, embeddings = sample_data
+
+    results = get_recommendations(
+        "adventure", books, model, embeddings,
+        selected_genres=["Adventure"]
+    )
+
+    assert results["title"].tolist() == ["Book B"]
+
+
+def test_automatic_content_integration(sample_data):
+    books, model, embeddings = sample_data
+
+    books.loc[0, "description"] = "Contains erotic content"
+
+    results = get_recommendations(
+        "adventure", books, model, embeddings
+    )
+
+    assert "Book A" not in results["title"].tolist()
+
+
+def test_no_matching_genre_integration(sample_data):
+    books, model, embeddings = sample_data
+
+    results = get_recommendations(
+        "adventure", books, model, embeddings,
+        selected_genres=["Science"]
+    )
+
+    assert results.empty
+
