@@ -235,6 +235,7 @@ st.caption(
 if st.button("Find My Books ✨", type="primary", use_container_width=True):
 
     query_parts = []
+    selected_genres = []
 
     # Add mood if selected
     if mood_options[mood]:
@@ -272,6 +273,7 @@ if st.button("Find My Books ✨", type="primary", use_container_width=True):
                     model=model,
                     embeddings=embeddings,
                     things_to_avoid=things_to_avoid,
+                    selected_genres=selected_genres,
                     top_n=config["recommendation_count"],
                 )
             st.divider()

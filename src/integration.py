@@ -16,7 +16,8 @@ def get_recommendations(
     model,
     embeddings,
     things_to_avoid=None,
-    top_n=5
+    top_n=5,
+    selected_genres=None
 ):
     """Generate filtered recommendations with explanations."""
 
@@ -27,7 +28,12 @@ def get_recommendations(
     books = books.reset_index(drop=True)
 
     # Apply Things to Avoid
-    filtered_books = filter_books(books, things_to_avoid)
+    filtered_books = filter_books(
+        books,
+        things_to_avoid=things_to_avoid,
+        selected_genres=selected_genres,
+        exclude_inappropriate=True
+    )
 
     if filtered_books.empty:
         logger.warning("No books remain after filtering.")

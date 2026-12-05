@@ -53,6 +53,27 @@ The system checks available titles, genres, and descriptions
 using case-insensitive keyword matching. Matching books are excluded
 before semantic ranking.
 
+### Automatic Content Filtering
+
+The system automatically excludes books containing predefined
+inappropriate-content keywords in their titles, genres, or
+descriptions, even when Things to Avoid is empty.
+
+Testing on the actual dataset excluded 206 out of 6,548
+books, leaving 6,342 eligible records.
+
+### Strict Category Filtering
+
+When users select book categories, recommendations are
+restricted to their corresponding dataset genres before
+semantic ranking.
+
+If no matching books remain, the application displays a
+warning instead of recommending unrelated books.
+
+Automatic filtering relies on available metadata and cannot
+guarantee the complete absence of inappropriate content.
+
 ### Why This Book?
 
 Each recommendation includes an explanation based on available
@@ -251,14 +272,15 @@ During integration testing, the following results were recorded:
 
 | Test category | Passed |
 | --- | ---: |
-| Filtering | 9 |
+| Filtering | 13 |
 | Explanations | 7 |
-| Integration | 7 |
+| Integration | 10 |
 | Existing team tests | 18 |
-| Total | 41 |
+| Total | 48 |
 
-All 41 automated tests passed successfully after
-the final configuration, logging, and title filtering updates.
+All 48 automated tests passed successfully, including
+automatic content filtering, strict category filtering,
+and integration with the recommendation engine.
 
 ## 9. Team Collaboration
 
